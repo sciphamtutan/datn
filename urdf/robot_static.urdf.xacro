@@ -1,0 +1,131 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="my_robot">
+
+  <xacro:property name="chassis_radius" value="0.185" />
+  <xacro:property name="chassis_height" value="0.105" />
+  
+  <xacro:property name="axle_offset_x" value="0.047" /> 
+
+  <xacro:property name="wheel_radius" value="0.017" />
+  <xacro:property name="wheel_thickness" value="0.0065" />
+  <xacro:property name="wheel_y_offset" value="0.1265" />
+  
+  <xacro:property name="caster_x_offset" value="0.14" />
+  <xacro:property name="caster_radius" value="0.015" />
+
+  <xacro:property name="lidar_x_offset" value="0.122" />
+  <xacro:property name="lidar_z_offset" value="0.105" />
+  
+  <material name="blue"><color rgba="0.0 0.0 0.8 0.7"/></material>
+  <material name="black"><color rgba="0 0 0 1"/></material>
+  <material name="white"><color rgba="1 1 1 1"/></material>
+
+  
+  <link name="base_footprint"/>
+  <joint name="base_link_joint" type="fixed">
+    <parent link="base_footprint"/>
+    <child link="base_link"/>
+    <origin xyz="0 0 ${wheel_radius}"/> <!-- Offset to raise the base footprint slightly above the ground -->
+  </joint>
+  
+  <link name="base_link"/>
+  
+  
+  
+  <!-- chassis -->
+  <link name="chassis">
+    <visual>
+      <geometry><cylinder radius="${chassis_radius}" length="${chassis_height}"/></geometry>
+      <origin xyz="0 0 ${chassis_height / 2}" />
+      <material name="blue"/>
+    </visual>
+
+    <collision>
+      <geometry><cylinder radius="${chassis_radius}" length="${chassis_height}"/></geometry>
+      <origin xyz="0 0 ${chassis_height / 2}" />
+    </collision>
+  </link>
+  
+  <joint name="chassis_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="chassis"/>
+    <origin xyz="${axle_offset_x} 0 0"/> 
+  </joint>
+
+  <!-- left wheel -->
+   <link name="left_wheel">
+    <visual>
+      <geometry><cylinder radius="${wheel_radius}" length="${wheel_thickness}"/></geometry>
+      <material name="black"/>
+    </visual>
+
+    <collision>
+      <geometry><cylinder radius="${wheel_radius}" length="${wheel_thickness}"/></geometry>
+    </collision>
+  </link>
+
+  <joint name="left_wheel_joint" type="continuous">
+    <parent link="base_link"/>
+    <child link="left_wheel"/>
+    <origin xyz="0 ${wheel_y_offset} 0" rpy="-${pi/2} 0 0"/> 
+    <axis xyz="0 0 -1"/>
+  </joint>
+
+  <!-- right wheel -->
+   <link name="right_wheel">
+    <visual> 
+      <geometry><cylinder radius="${wheel_radius}" length="${wheel_thickness}"/></geometry>
+      <material name="black"/>
+    </visual>
+
+    <collision>
+      <geometry><cylinder radius="${wheel_radius}" length="${wheel_thickness}"/></geometry>
+    </collision>
+  </link>
+
+  <joint name="right_wheel_joint" type="continuous">
+    <parent link="base_link"/>
+    <child link="right_wheel"/>
+    <origin xyz="0 -${wheel_y_offset} 0" rpy="${pi/2} 0 0"/> 
+    <axis xyz="0 0 -1"/>
+  </joint>
+
+  <!-- caster wheel -->
+
+  <link name="caster_wheel">
+    <visual>
+      <geometry><sphere radius="${caster_radius}"/></geometry>
+      <material name="white"/>
+    </visual>
+
+    <collision>
+      <geometry><sphere radius="${caster_radius}"/></geometry>
+    </collision>
+  </link>
+
+  <joint name="caster_wheel_joint" type="fixed">
+    <parent link="chassis"/>
+    <child link="caster_wheel"/>
+    <origin xyz="${caster_x_offset} 0 0"/>
+  </joint>
+
+    <!-- lidar -->
+
+  <link name="laser_frame">
+    <visual>
+      <geometry><cylinder radius="0.035" length="0.025"/></geometry>
+      <material name="black"/>
+    </visual>
+
+    <collision>
+      <geometry><cylinder radius="0.035" length="0.025"/></geometry>
+    </collision>
+  </link>
+
+  <joint name="laser_joint" type="fixed">
+    <parent link="chassis"/>
+    <child link="laser_frame"/>
+    <origin xyz="${lidar_x_offset} 0 ${lidar_z_offset}"/>
+  </joint>
+
+</robot>
